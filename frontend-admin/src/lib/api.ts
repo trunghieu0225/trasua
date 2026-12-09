@@ -16,8 +16,8 @@ import type {
 
 export const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 export const STORE_URL = import.meta.env.VITE_STORE_URL || 'http://localhost:3000';
-export const ADMIN_TOKEN_KEY = 'teajoy_admin_token';
-export const ADMIN_USER_KEY = 'teajoy_admin_user';
+export const ADMIN_TOKEN_KEY = 'dodo_admin_token';
+export const ADMIN_USER_KEY = 'dodo_admin_user';
 
 export function getAdminToken(): string {
   try {

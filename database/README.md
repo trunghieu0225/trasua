@@ -1,12 +1,12 @@
 # Hướng Dẫn Cài Đặt Cơ Sở Dữ Liệu MySQL 8.0 & Cấu Trúc Backend
 
-Tài liệu này hướng dẫn cách khởi tạo database MySQL 8.0 cho 11 thực thể của hệ thống **TeaJoy Store (Trà Sữa ĐÔ ĐÔ)**.
+Tài liệu này hướng dẫn cách khởi tạo database MySQL 8.0 cho hệ thống **Trà Sữa ĐÔ ĐÔ**.
 
 ---
 
 ## 1. File Cơ Sở Dữ Liệu Duy Nhất
 
-- [teajoy.sql](teajoy.sql): Script SQL duy nhất kết hợp cả DDL (tạo Database `teajoy_store` và 11 bảng quan hệ chuẩn hóa 3NF) và DML Seed (nạp sẵn tài khoản quản lý & nhân viên, sản phẩm trà sữa, nhà cung cấp, voucher, bài viết...).
+- [dodo.sql](dodo.sql): Script SQL duy nhất kết hợp cả DDL (tạo Database `dodo_store` và các bảng quan hệ chuẩn hóa 3NF) và DML Seed (nạp sẵn tài khoản quản lý & nhân viên, sản phẩm trà sữa, nhà cung cấp, voucher, bài viết...).
 
 ---
 
@@ -14,18 +14,18 @@ Tài liệu này hướng dẫn cách khởi tạo database MySQL 8.0 cho 11 th�
 
 ### Cách 1: Sử dụng MySQL Command Line (Terminal / CMD)
 ```bash
-# Đăng nhập vào MySQL và thực thi script teajoy.sql duy nhất
-mysql -u root -p teajoy_store < database/teajoy.sql
+# Đăng nhập vào MySQL và thực thi script dodo.sql duy nhất
+mysql -u root -p dodo_store < database/dodo.sql
 ```
 
 ### Cách 2: Sử dụng DBeaver / MySQL Workbench / Navicat / phpMyAdmin
 1. Mở công cụ quản lý cơ sở dữ liệu (DBeaver / Workbench / Navicat).
 2. Tạo kết nối tới MySQL Server của bạn (Port `3306`).
-3. Mở duy nhất file [teajoy.sql](teajoy.sql) và nhấn nút **Execute (Run SQL)**.
+3. Mở duy nhất file [dodo.sql](dodo.sql) và nhấn nút **Execute (Run SQL)**.
 
 ---
 
-## 3. Tài Khoản Demo Mặc Định Sau Khi Import `teajoy.sql`
+## 3. Tài Khoản Demo Mặc Định Sau Khi Import `dodo.sql`
 
 | Vai Trò | Tên Đăng Nhập | Mật Khẩu | Họ Tên | Chức Vụ |
 | :--- | :--- | :--- | :--- | :--- |

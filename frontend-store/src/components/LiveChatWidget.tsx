@@ -16,12 +16,12 @@ export function LiveChatWidget() {
 
   useEffect(() => {
     try {
-      const existing = localStorage.getItem("teajoy_chat_session");
+      const existing = localStorage.getItem("dodo_chat_session");
       if (existing) {
         sessionIdRef.current = existing;
       } else {
         const fresh = `web-${Date.now()}`;
-        localStorage.setItem("teajoy_chat_session", fresh);
+        localStorage.setItem("dodo_chat_session", fresh);
         sessionIdRef.current = fresh;
       }
     } catch {}

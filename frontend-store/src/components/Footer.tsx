@@ -39,7 +39,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-stone-800 py-4 text-center text-xs text-stone-500">
-        © 2026 Trà Sữa ĐÔ ĐÔ (TeaJoy Store) — Next.js Storefront + ASP.NET Core 9 + PostgreSQL
+        © 2026 Trà Sữa ĐÔ ĐÔ — Next.js Storefront + ASP.NET Core 9 + PostgreSQL
       </div>
     </footer>
   );

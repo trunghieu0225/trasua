@@ -9,3 +9,9 @@ node_modules/
 ~$*
 ~$*.docx
 HUONG_DAN_CHAY_WEB_VA_QUAN_LY.docx
+bin/
+obj/
+.next/
+dist/
+.env.local
+.env.*.local

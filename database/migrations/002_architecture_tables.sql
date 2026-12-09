@@ -3,7 +3,7 @@
 -- Các bảng: THONG_BAO, NHIEM_VU_NHAN_VIEN, KHIEU_NAI, TIN_NHAN_CHAT
 -- ============================================================================
 
-USE `teajoy_store`;
+USE `dodo_store`;
 
 -- 1. BẢNG THONG_BAO (Thông báo chuyển khoản VietQR & Đơn hàng mới)
 CREATE TABLE IF NOT EXISTS `THONG_BAO` (

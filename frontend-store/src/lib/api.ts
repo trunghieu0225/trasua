@@ -3,7 +3,7 @@ import type { ChatMessage, Order, Product, Review, Topping, User } from "./types
 export const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
-export const TOKEN_KEY = "teajoy_store_token";
+export const TOKEN_KEY = "dodo_store_token";
 
 export function getStoredToken(): string {
   if (typeof window === "undefined") return "";

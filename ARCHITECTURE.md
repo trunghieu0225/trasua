@@ -1,6 +1,8 @@
 # Kiến trúc hệ thống — Trà Sữa ĐÔ ĐÔ (3-Tier Modular Monolith)
 
-Hệ thống được tổ chức theo mô hình **3 tầng (3-Tier Client–Server)** kết hợp **Kiến trúc phân tầng theo module (Layered Modular Monolith)** ở phía Backend.
+Hệ thống **Trà Sữa ĐÔ ĐÔ** được tổ chức theo mô hình **3 tầng (3-Tier Client–Server)** kết hợp **Kiến trúc phân tầng theo module (Layered Modular Monolith)**:
+- **Phiên bản hiện đại (Fullstack):** `frontend-store/` (Next.js App Router) + `frontend-admin/` (React + Vite) + `backend-dotnet/DoDo.Api/` (C# ASP.NET Core 9) + `database/postgresql/schema.sql` (PostgreSQL 16).
+- **Phiên bản nhẹ (Legacy):** `public/` (HTML/CSS/JS) + `server/` (Node.js Express) + `database/dodo.sql` (MySQL 8.0).
 
 ## 1. Sơ đồ kiến trúc tổng quan
 
@@ -28,7 +30,7 @@ Hệ thống được tổ chức theo mô hình **3 tầng (3-Tier Client–Ser
                                  │ MySQL2 Connection Pool (UTF-8mb4)
 ┌────────────────────────────────▼──────────────────────────────────────────┐
 │  TẦNG 3: DATA LAYER (MySQL 8.0 - database/)                               │
-│  • Schema chính & seed: database/teajoy.sql                               │
+│  • Schema chính & seed: database/dodo.sql                                 │
 │  • Migration bổ sung: database/migrations/002_architecture_tables.sql     │
 │  • Các bảng nghiệp vụ: TAI_KHOAN, NHAN_VIEN, KHACH_HANG, SAN_PHAM,        │
 │    TOPPING, VOUCHERS, HOA_DON, CHI_TIET_HOA_DON, THANH_TOAN, BAI_VIET,    │
@@ -63,7 +65,7 @@ Hệ thống được tổ chức theo mô hình **3 tầng (3-Tier Client–Ser
 trasua-main/
 ├── public/       # Toàn bộ Frontend: *.html, admin/, css/, js/, images/
 ├── server/       # Backend Express (config, middlewares, routes, controllers, services, realtime)
-├── database/     # teajoy.sql, migrations/, backups/Dump20261001.sql
+├── database/     # dodo.sql, migrations/, backups/Dump20261001.sql
 ├── scripts/      # run-backend.bat, auto-push-github.bat, auto-push-github.js
 ├── tests/        # test-all-usecases.js
 ├── ARCHITECTURE.md
@@ -73,10 +75,12 @@ trasua-main/
 
 ## 5. Hướng dẫn áp dụng CSDL mới
 
-Nếu máy bạn đã có database `teajoy_store` từ trước, chỉ cần chạy bổ sung file migration:
+Nếu dùng bản PostgreSQL (khuyên dùng), chạy qua `docker compose up -d` hoặc nạp `database/postgresql/schema.sql` vào database `dodo_store`.
+
+Nếu máy bạn dùng bản MySQL legacy và đã có database từ trước, chạy bổ sung file migration:
 
 ```sql
 SOURCE database/migrations/002_architecture_tables.sql;
 ```
 
-Hoặc import mới hoàn toàn từ `database/teajoy.sql` (đã tích hợp sẵn 15 bảng và dữ liệu mẫu).
+Hoặc import mới hoàn toàn từ `database/dodo.sql` (đã tích hợp sẵn 15 bảng và dữ liệu mẫu).

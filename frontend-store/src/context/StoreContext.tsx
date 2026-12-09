@@ -4,8 +4,8 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { storeApi, TOKEN_KEY } from "@/lib/api";
 import type { CartItem, User } from "@/lib/types";
 
-const CART_KEY = "teajoy_store_cart";
-const USER_KEY = "teajoy_store_user";
+const CART_KEY = "dodo_store_cart";
+const USER_KEY = "dodo_store_user";
 
 interface StoreContextValue {
   cart: CartItem[];

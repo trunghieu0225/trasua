@@ -1,5 +1,5 @@
 -- ============================================================================
--- TEAJOY STORE (TRÀ SỮA ĐÔ ĐÔ) - POSTGRESQL 16 SCHEMA & SEED DATA
+-- TRÀ SỮA ĐÔ ĐÔ - POSTGRESQL 16 SCHEMA & SEED DATA
 -- ============================================================================
 
 DROP TABLE IF EXISTS tin_nhan_chat CASCADE;
