@@ -36,36 +36,35 @@
 ## 📁 CẤU TRÚC THƯ MỤC DỰ ÁN
 
 ```text
-trasua/
-├── admin/                     # Trung Tâm Quản Trị & POS
-│   ├── index.html             # Dashboard Báo cáo KPI & Biểu đồ
-│   ├── orders.html            # Xử lý đơn hàng & In hóa đơn 80mm
-│   ├── products.html          # Quản lý Sản phẩm & Topping
-│   ├── customers.html         # Quản lý Khách hàng & Điểm
-│   ├── staff.html             # Quản lý Nhân viên, Pha chế & Quyền
-│   ├── suppliers.html         # Quản lý Nhà cung cấp & Kho
-│   ├── reports.html           # Thống kê & Xuất báo cáo CSV
-│   └── marketing.html         # Quản lý Voucher & Banner
-├── css/                       # Hệ thống CSS (variables, base, components, client, admin)
-├── js/                        # Mã nguồn JavaScript (auth, cart, checkout, client, tracking, admin/)
-├── database/                  # CSDL MySQL 8.0 duy nhất (teajoy.sql)
-├── index.html                 # Trang chủ Cửa hàng
-├── menu.html                  # Trang Thực đơn & Lọc món
-├── product-detail.html        # Trang Tùy biến ly trà sữa
-├── cart.html                  # Trang Giỏ hàng
-├── checkout.html              # Trang Thanh toán VietQR
-├── order-tracking.html        # Trang Tra cứu đơn hàng
-├── auth.html                  # Trang Đăng nhập / Đăng ký
-├── profile.html               # Trang Cá nhân & Tích điểm
-└── README.md                  # Tài liệu hướng dẫn
+trasua-main/
+├── public/                    # Giao diện Web Khách hàng & Admin POS
+│   ├── admin/                 # Trung Tâm Quản Trị & POS (9 trang)
+│   ├── css/                   # Hệ thống CSS (variables, base, components, client, admin)
+│   ├── js/                    # Mã nguồn JavaScript (auth, cart, checkout, client, tracking, admin/)
+│   ├── images/                # Hình ảnh sản phẩm, topping & logo
+│   ├── index.html             # Trang chủ Cửa hàng
+│   ├── menu.html              # Trang Thực đơn & Lọc món
+│   ├── product-detail.html    # Trang Tùy biến ly trà sữa
+│   ├── cart.html              # Trang Giỏ hàng
+│   ├── checkout.html          # Trang Thanh toán VietQR
+│   ├── order-tracking.html    # Trang Tra cứu đơn hàng
+│   ├── auth.html              # Trang Đăng nhập / Đăng ký
+│   └── profile.html           # Trang Cá nhân & Tích điểm
+├── server/                    # Backend RESTful API (Node.js + Express)
+├── database/                  # CSDL MySQL 8.0 (teajoy.sql, migrations/, backups/)
+├── scripts/                   # Script khởi chạy & đồng bộ (run-backend.bat, auto-push-github)
+├── tests/                     # Bộ kiểm thử Use Case (test-all-usecases.js)
+├── ARCHITECTURE.md            # Tài liệu kiến trúc 3-Tier Modular Monolith
+├── README.md                  # Tài liệu hướng dẫn
+└── vercel.json                # Cấu hình deploy static public/
 ```
 
 ---
 
 ## ⚡ KHỞI CHẠY NHANH
 
-1. Mở tệp `index.html` bằng trình duyệt web bất kỳ.
-2. Nạp CSDL MySQL (Tùy chọn): Import duy nhất file `database/teajoy.sql` vào MySQL 8.0.
+1. Chạy `scripts\run-backend.bat` (hoặc `cd server && npm start`) rồi truy cập `http://localhost:5000/`.
+2. Nạp CSDL MySQL (Tùy chọn): Import file `database/teajoy.sql` vào MySQL 8.0.
 3. Tài khoản demo mặc định:
    - **👑 Quản Lý**: `admin` / `123456`
    - **💼 Thu Ngân**: `thungan` / `123456`

@@ -1,8 +1,26 @@
 const { pool } = require('../config/db');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { JWT_SECRET } = require('../middlewares/authMiddleware');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'teajoy_secret_key_2026';
+/**
+ * Xác thực mật khẩu chuẩn:
+ * - Nếu đã hash bcrypt ($2a$/$2b$), CHỈ chấp nhận bcrypt.compare.
+ * - Nếu dữ liệu cũ trong DB còn lưu plain-text, so sánh khớp và tự động nâng cấp sang bcrypt.
+ */
+async function verifyAndUpgradePassword(plainPassword, dbUser) {
+  const stored = String(dbUser.mat_khau_hash || '');
+  if (stored.startsWith('$2b$') || stored.startsWith('$2a$')) {
+    return await bcrypt.compare(plainPassword, stored);
+  }
+  if (plainPassword === stored) {
+    const salt = await bcrypt.genSalt(10);
+    const upgradedHash = await bcrypt.hash(plainPassword, salt);
+    await pool.query('UPDATE TAI_KHOAN SET mat_khau_hash = ? WHERE id = ?', [upgradedHash, dbUser.id]);
+    return true;
+  }
+  return false;
+}
 
 const authController = {
   // Register Customer -> INSERT into TAI_KHOAN and KHACH_HANG
@@ -115,14 +133,8 @@ const authController = {
         return res.status(403).json({ success: false, message: 'Tài khoản này đang bị tạm khóa!' });
       }
 
-      // Verify Password (bcrypt or plain string match fallback for legacy demo passwords like '123' or '123456')
-      let isMatch = false;
-      if (dbUser.mat_khau_hash.startsWith('$2b$') || dbUser.mat_khau_hash.startsWith('$2a$')) {
-        isMatch = await bcrypt.compare(password, dbUser.mat_khau_hash);
-      }
-      if (!isMatch && (password === '1' || password === '123' || password === '123456' || password === dbUser.mat_khau_hash)) {
-        isMatch = true;
-      }
+      // Verify Password (bcrypt chuẩn, không cho phép bypass bằng mật khẩu cứng)
+      const isMatch = await verifyAndUpgradePassword(password, dbUser);
 
       if (!isMatch) {
         return res.status(401).json({ success: false, message: 'Tên đăng nhập hoặc mật khẩu không chính xác!' });
@@ -248,14 +260,18 @@ const authController = {
       }
 
       const identifier = (username || phone || '').trim();
-      if (!identifier) {
-        return res.status(400).json({ success: false, message: 'Vui lòng cung cấp tên đăng nhập hoặc số điện thoại!' });
+      let users;
+      if (req.user && req.user.id) {
+        [users] = await pool.query('SELECT id, mat_khau_hash FROM TAI_KHOAN WHERE id = ?', [req.user.id]);
+      } else {
+        if (!identifier) {
+          return res.status(400).json({ success: false, message: 'Vui lòng cung cấp tên đăng nhập hoặc số điện thoại!' });
+        }
+        [users] = await pool.query(
+          'SELECT id, mat_khau_hash FROM TAI_KHOAN WHERE ten_dang_nhap = ? OR so_dien_thoai = ?',
+          [identifier, identifier]
+        );
       }
-
-      const [users] = await pool.query(
-        'SELECT id, mat_khau_hash FROM TAI_KHOAN WHERE ten_dang_nhap = ? OR so_dien_thoai = ?',
-        [identifier, identifier]
-      );
 
       if (users.length === 0) {
         return res.status(404).json({ success: false, message: 'Không tìm thấy tài khoản!' });
@@ -263,13 +279,7 @@ const authController = {
 
       const dbUser = users[0];
       if (oldPassword) {
-        let isMatch = false;
-        if (dbUser.mat_khau_hash.startsWith('$2b$') || dbUser.mat_khau_hash.startsWith('$2a$')) {
-          isMatch = await bcrypt.compare(oldPassword, dbUser.mat_khau_hash);
-        }
-        if (!isMatch && (oldPassword === '1' || oldPassword === '123' || oldPassword === '123456' || oldPassword === dbUser.mat_khau_hash)) {
-          isMatch = true;
-        }
+        const isMatch = await verifyAndUpgradePassword(oldPassword, dbUser);
         if (!isMatch) {
           return res.status(400).json({ success: false, message: 'Mật khẩu cũ không chính xác!' });
         }

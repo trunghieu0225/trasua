@@ -281,14 +281,14 @@ CREATE TABLE `REVIEWS` (
 -- DỮ LIỆU MẪU BAN ĐẦU (SEED DATA)
 -- ============================================================================
 
--- 1. SEED TAI_KHOAN (Mật khẩu mặc định demo: '1', '123', hoặc '123456')
+-- 1. SEED TAI_KHOAN (Mật khẩu mặc định đã hash bcrypt cho '123456')
 INSERT INTO `TAI_KHOAN` (`id`, `ten_dang_nhap`, `mat_khau_hash`, `email`, `so_dien_thoai`, `vai_tro`, `trang_thai`) VALUES
-(1, 'admin', '123456', 'admin@dodo.vn', '0901234567', 'admin', 'hoat_dong'),
-(2, 'thungan', '123456', 'thungan@dodo.vn', '0912345678', 'nhan_vien', 'hoat_dong'),
-(3, 'phache', '123456', 'phache@dodo.vn', '0933445566', 'nhan_vien', 'hoat_dong'),
-(4, 'phucle', '123456', 'phucle@gmail.com', '0987654321', 'khach_hang', 'hoat_dong'),
-(5, 'linhdan', '123456', 'danlinh@gmail.com', '0912345699', 'khach_hang', 'hoat_dong'),
-(6, 'minhanh', '123456', 'minhanh@gmail.com', '0978998877', 'khach_hang', 'hoat_dong');
+(1, 'admin', '$2a$10$5Ygh58vcQdeMR2eCeYkAgu9O2PeFl9N8qnINdu4X6KS8MPJTryetW', 'admin@dodo.vn', '0901234567', 'admin', 'hoat_dong'),
+(2, 'thungan', '$2a$10$5Ygh58vcQdeMR2eCeYkAgu9O2PeFl9N8qnINdu4X6KS8MPJTryetW', 'thungan@dodo.vn', '0912345678', 'nhan_vien', 'hoat_dong'),
+(3, 'phache', '$2a$10$5Ygh58vcQdeMR2eCeYkAgu9O2PeFl9N8qnINdu4X6KS8MPJTryetW', 'phache@dodo.vn', '0933445566', 'nhan_vien', 'hoat_dong'),
+(4, 'phucle', '$2a$10$5Ygh58vcQdeMR2eCeYkAgu9O2PeFl9N8qnINdu4X6KS8MPJTryetW', 'phucle@gmail.com', '0987654321', 'khach_hang', 'hoat_dong'),
+(5, 'linhdan', '$2a$10$5Ygh58vcQdeMR2eCeYkAgu9O2PeFl9N8qnINdu4X6KS8MPJTryetW', 'danlinh@gmail.com', '0912345699', 'khach_hang', 'hoat_dong'),
+(6, 'minhanh', '$2a$10$5Ygh58vcQdeMR2eCeYkAgu9O2PeFl9N8qnINdu4X6KS8MPJTryetW', 'minhanh@gmail.com', '0978998877', 'khach_hang', 'hoat_dong');
 
 -- 2. SEED NHAN_VIEN
 INSERT INTO `NHAN_VIEN` (`id`, `tai_khoan_id`, `ma_nhan_vien`, `ho_ten`, `chuc_vu`, `cccd`, `ngay_sinh`, `gioi_tinh`, `luong_co_ban`, `ngay_vao_lam`, `trang_thai_lam_viec`) VALUES
@@ -360,10 +360,97 @@ INSERT INTO `BAI_VIET` (`id`, `tac_gia_id`, `tieu_de`, `slug`, `loai_bai_viet`, 
 (1, 1, 'Bí Quyết Chọn Lá Trà Ô Long Chuẩn Vị Tại Bảo Lộc', 'bi-quyet-chon-la-tra-o-long', 'tin_tuc', 'https://images.unsplash.com/photo-1558857563-b37fcdd72460?auto=format&fit=crop&w=1200&q=80', 'Khám phá quy trình thu hái búp trà 1 tôm 2 lá...', '<p>Chi tiết bài viết giới thiệu về nguồn gốc lá trà tự nhiên...</p>', 'xuat_ban');
 
 -- 8. SEED REVIEWS (Đánh giá sản phẩm & Phản hồi quản lý)
-INSERT INTO `REVIEWS` (`id`, `khach_hang_id`, `san_pham_id`, `don_hang_id`, `so_sao`, `noi_dung`, `phan_hoi_admin`, `trang_thai_hien_thi`, `ngay_tao`) VALUES
+INSERT INTO `REVIEWS` (`id`, `khach_hang_id`, `san_pham_id`, `hoa_don_id`, `so_sao`, `noi_dung`, `phan_hoi_admin`, `trang_thai_hien_thi`, `ngay_tao`) VALUES
 (1, 1, 1, NULL, 5, 'Trà sữa hồng trà mochi đỉnh của chóp luôn, lớp mochi kéo dài dẻo quánh nhai siêu cuốn! Giá 25k quá hời.', 'Cảm ơn bạn Phúc nhiều nha! Đô Đô rất vui vì bạn yêu thích món signature Mochi Kéo Dài độc quyền của quán ạ ❤️ Chúc bạn một ngày ngọt ngào!', TRUE, '2026-03-10 14:20:00'),
 (2, 2, 1, NULL, 4, 'Trà sữa thơm béo, mochi ngon nhưng hôm nay giao hàng hơi lâu tầm 35 phút đá bị tan bớt chút.', 'Đô Đô chân thành xin lỗi bạn Đan về sự chậm trễ trong khâu giao hàng giờ cao điểm ạ! Quán đã nhắc nhở đội ngũ shipper tối ưu lộ trình để trà luôn mát lạnh đến tay bạn nhanh nhất.', TRUE, '2026-03-12 11:15:00'),
 (3, 3, 2, NULL, 5, 'Matcha đậm vị chuẩn Nhật, không bị ngọt gắt, mochi kéo dài bùi bùi chấm 10/10.', NULL, TRUE, '2026-03-13 16:45:00'),
 (4, 1, 3, NULL, 5, 'Sữa tươi đường đen mochi ngon nhức nách, trân châu mềm dẻo. Sẽ ủng hộ quán dài dài!', NULL, TRUE, '2026-03-14 08:30:00'),
 (5, 2, 7, NULL, 3, 'Hồng trà tiramisu lớp phô mai béo ngon nhưng vụn ovaltine hơi ít so với hình chụp menu.', NULL, TRUE, '2026-03-14 09:10:00');
+
+-- ----------------------------------------------------------------------------
+-- 12. BẢNG THONG_BAO (Thông báo chuyển khoản VietQR & Đơn hàng mới)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `THONG_BAO` (
+    `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `ma_thong_bao` VARCHAR(50) NOT NULL UNIQUE,
+    `ma_hoa_don` VARCHAR(30) NULL,
+    `ten_khach_hang` VARCHAR(100) NOT NULL DEFAULT 'Khách Hàng',
+    `sdt_khach_hang` VARCHAR(20) NULL,
+    `so_tien` DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+    `ngan_hang` VARCHAR(120) NULL,
+    `so_tai_khoan` VARCHAR(50) NULL,
+    `ten_tai_khoan` VARCHAR(100) NULL,
+    `noi_dung` TEXT NULL,
+    `trang_thai` ENUM('unread', 'read') NOT NULL DEFAULT 'unread',
+    `ngay_tao` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX `idx_thongbao_trangthai` (`trang_thai`),
+    INDEX `idx_thongbao_ngaytao` (`ngay_tao`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- 13. BẢNG NHIEM_VU_NHAN_VIEN (Phân công nhiệm vụ nhân viên POS)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `NHIEM_VU_NHAN_VIEN` (
+    `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `ma_nhiem_vu` VARCHAR(30) NOT NULL UNIQUE,
+    `tieu_de` VARCHAR(200) NOT NULL,
+    `mo_ta` TEXT NULL,
+    `ma_nhan_vien` VARCHAR(30) NULL,
+    `ten_nhan_vien` VARCHAR(100) NULL,
+    `do_uu_tien` ENUM('thap', 'trung_binh', 'cao') NOT NULL DEFAULT 'trung_binh',
+    `ca_lam` VARCHAR(100) NULL,
+    `han_hoan_thanh` VARCHAR(20) NULL,
+    `trang_thai` ENUM('chua_lam', 'dang_lam', 'hoan_thanh') NOT NULL DEFAULT 'chua_lam',
+    `ngay_tao` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `ngay_cap_nhat` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX `idx_nhiemvu_trangthai` (`trang_thai`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- 14. BẢNG KHIEU_NAI (Tiếp nhận & xử lý khiếu nại khách hàng)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `KHIEU_NAI` (
+    `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `ma_khieu_nai` VARCHAR(30) NOT NULL UNIQUE,
+    `ma_hoa_don` VARCHAR(30) NULL,
+    `ten_khach_hang` VARCHAR(100) NOT NULL DEFAULT 'Khách Hàng',
+    `so_dien_thoai` VARCHAR(20) NULL,
+    `loai_khieu_nai` VARCHAR(50) NOT NULL DEFAULT 'chat_luong',
+    `noi_dung` TEXT NOT NULL,
+    `trang_thai` ENUM('pending', 'resolved') NOT NULL DEFAULT 'pending',
+    `phan_hoi` TEXT NULL,
+    `ngay_tao` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `ngay_cap_nhat` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX `idx_khieunai_trangthai` (`trang_thai`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- 15. BẢNG TIN_NHAN_CHAT (Live Chat trực tuyến với cửa hàng)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `TIN_NHAN_CHAT` (
+    `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `ma_tin_nhan` VARCHAR(50) NOT NULL UNIQUE,
+    `session_id` VARCHAR(100) NOT NULL,
+    `nguoi_gui` ENUM('customer', 'staff', 'bot') NOT NULL DEFAULT 'customer',
+    `ten_nguoi_gui` VARCHAR(100) NULL,
+    `noi_dung` TEXT NOT NULL,
+    `ngay_tao` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX `idx_chat_session` (`session_id`),
+    INDEX `idx_chat_ngaytao` (`ngay_tao`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 9. SEED NHIEM_VU_NHAN_VIEN, KHIEU_NAI, TIN_NHAN_CHAT
+INSERT IGNORE INTO `NHIEM_VU_NHAN_VIEN` (`ma_nhiem_vu`, `tieu_de`, `mo_ta`, `ma_nhan_vien`, `ten_nhan_vien`, `do_uu_tien`, `ca_lam`, `han_hoan_thanh`, `trang_thai`) VALUES
+('TASK-101', 'Ủ cốt trà đen và trà nhài tươi', 'Nấu 10L trà đen và 5L trà lài chuẩn nhiệt độ 85°C phục vụ ca sáng', 'NV-02', 'Trần Văn Pha Chế', 'cao', 'Ca Sáng (07:00 - 12:00)', '08:00', 'hoan_thanh'),
+('TASK-102', 'Nấu trân châu đen & làm Mochi kéo dài', 'Nấu 3 mẻ trân châu hoàng kim và 2 mẻ mochi dẻo mềm đóng hộp giữ ấm', 'NV-02', 'Trần Văn Pha Chế', 'cao', 'Ca Sáng (07:00 - 12:00)', '08:30', 'dang_lam'),
+('TASK-103', 'Kiểm tra tem nhãn và giấy in nhiệt POS 80mm', 'Lắp cuộn giấy in mới cho quầy thu ngân và máy pha chế', 'NV-01', 'Lê Thị Thu Ngân', 'trung_binh', 'Ca Sáng (07:00 - 12:00)', '09:00', 'hoan_thanh'),
+('TASK-104', 'Kiểm kê kho lạnh và lập phiếu nhập sữa', 'Đối chiếu số lượng sữa thanh trùng DalatMilk và báo quản lý đặt thêm', 'NV-01', 'Lê Thị Thu Ngân', 'trung_binh', 'Ca Chiều (12:00 - 17:00)', '16:00', 'chua_lam'),
+('TASK-105', 'Vệ sinh máy dập nắp và bồn rửa quầy bar', 'Lau chùi máy dập nắp tự động, tháo phễu vệ sinh và lau sàn quầy', 'NV-02', 'Trần Văn Pha Chế', 'cao', 'Ca Tối (17:00 - 22:30)', '22:15', 'chua_lam');
+
+INSERT IGNORE INTO `KHIEU_NAI` (`ma_khieu_nai`, `ma_hoa_don`, `ten_khach_hang`, `so_dien_thoai`, `loai_khieu_nai`, `noi_dung`, `trang_thai`, `phan_hoi`) VALUES
+('KN-1001', 'TS-8492', 'Nguyễn Thùy Linh', '0912345678', 'chat_luong', 'Ly Trà Sữa Mochi hôm qua quán quên cho topping dừa nướng dù em đã chọn thêm.', 'pending', ''),
+('KN-1002', 'TS-7721', 'Hoàng Anh Tuấn', '0988776655', 'giao_hang', 'Shipper giao hơi trễ 15 phút do trời mưa, nhưng trà sữa vẫn giữ lạnh tốt.', 'resolved', 'Quán đã gọi điện xin lỗi và gửi tặng voucher 20k cho anh Tuấn.');
+
+INSERT IGNORE INTO `TIN_NHAN_CHAT` (`ma_tin_nhan`, `session_id`, `nguoi_gui`, `ten_nguoi_gui`, `noi_dung`) VALUES
+('MSG-1', 'general', 'bot', 'Trợ Lý Đô Đô 🧋', 'Xin chào bạn! Trà Sữa ĐÔ ĐÔ hân hạnh phục vụ. Bạn có thể hỏi về các món trà sữa đặc sắc, ưu đãi hôm nay hoặc nhờ hỗ trợ đơn hàng nhé!');
 

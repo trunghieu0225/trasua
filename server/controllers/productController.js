@@ -15,14 +15,58 @@ function normalizeCategory(cat) {
 }
 
 const productController = {
-  // GET /api/products
+  // GET /api/products (?page=&limit=&category=&search=)
   async getAll(req, res) {
     try {
-      const [rows] = await pool.query(
-        `SELECT id, ma_sku, danh_muc, ten_san_pham, mo_ta, gia_goc, gia_khuyen_mai, 
-                hinh_anh_url, so_luong_ton, da_ban, danh_gia_tb, trang_thai 
-         FROM SAN_PHAM ORDER BY id ASC`
-      );
+      const { page, limit, category, search } = req.query || {};
+      const whereClauses = [];
+      const params = [];
+
+      if (category && category !== 'all') {
+        whereClauses.push('danh_muc = ?');
+        params.push(String(category).trim());
+      }
+      if (search && String(search).trim()) {
+        const kw = `%${String(search).trim()}%`;
+        whereClauses.push('(ten_san_pham LIKE ? OR ma_sku LIKE ?)');
+        params.push(kw, kw);
+      }
+
+      const whereSql = whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
+      const hasPagination = page !== undefined || limit !== undefined;
+
+      let rows;
+      let meta = null;
+
+      if (hasPagination) {
+        const pageNum = Math.max(1, parseInt(page || '1', 10) || 1);
+        const limitNum = Math.min(100, Math.max(1, parseInt(limit || '20', 10) || 20));
+        const offset = (pageNum - 1) * limitNum;
+
+        const [countRows] = await pool.query(`SELECT COUNT(*) AS total FROM SAN_PHAM ${whereSql}`, params);
+        const total = countRows[0]?.total || 0;
+
+        [rows] = await pool.query(
+          `SELECT id, ma_sku, danh_muc, ten_san_pham, mo_ta, gia_goc, gia_khuyen_mai, 
+                  hinh_anh_url, so_luong_ton, da_ban, danh_gia_tb, trang_thai 
+           FROM SAN_PHAM ${whereSql} ORDER BY id ASC LIMIT ? OFFSET ?`,
+          [...params, limitNum, offset]
+        );
+
+        meta = {
+          page: pageNum,
+          limit: limitNum,
+          total,
+          totalPages: Math.ceil(total / limitNum)
+        };
+      } else {
+        [rows] = await pool.query(
+          `SELECT id, ma_sku, danh_muc, ten_san_pham, mo_ta, gia_goc, gia_khuyen_mai, 
+                  hinh_anh_url, so_luong_ton, da_ban, danh_gia_tb, trang_thai 
+           FROM SAN_PHAM ${whereSql} ORDER BY id ASC`,
+          params
+        );
+      }
 
       const products = rows.map(r => ({
         id: r.ma_sku || `TS-${String(r.id).padStart(2, '0')}`,
@@ -41,12 +85,14 @@ const productController = {
         inStock: Boolean(r.trang_thai && r.so_luong_ton > 0)
       }));
 
-      return res.json({ 
+      const resp = { 
         success: true, 
         count: products.length, 
         data: products, 
         products: products 
-      });
+      };
+      if (meta) resp.meta = meta;
+      return res.json(resp);
     } catch (error) {
       console.error('Error fetching products:', error);
       return res.status(500).json({ success: false, message: error.message });

@@ -1,0 +1,61 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: teajoy_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: teajoy_store
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/postgresql/schema.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d teajoy_store"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend-dotnet/TeaJoy.Api
+    container_name: teajoy_backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      Database__Provider: PostgreSQL
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=teajoy_store;Username=postgres;Password=postgres
+    ports:
+      - "5000:5000"
+
+  storefront:
+    build:
+      context: ./frontend-store
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:5000/api
+    container_name: teajoy_storefront
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+
+  admin:
+    build:
+      context: ./frontend-admin
+      args:
+        VITE_API_URL: http://localhost:5000/api
+        VITE_STORE_URL: http://localhost:3000
+    container_name: teajoy_admin
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+
+volumes:
+  pgdata:

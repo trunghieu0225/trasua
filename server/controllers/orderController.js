@@ -1,154 +1,95 @@
 const { pool } = require('../config/db');
+const orderService = require('../services/orderService');
+const sseHub = require('../realtime/sseHub');
 
 const orderController = {
-  // POST /api/orders -> Create Order into DON_HANG, CHI_TIET_DON_HANG, THANH_TOAN
+  // POST /api/orders -> Ủy quyền cho orderService xử lý giá, voucher & Transaction
   async create(req, res) {
-    const connection = await pool.getConnection();
     try {
-      await connection.beginTransaction();
-
-      const { 
-        orderId, 
-        orderCode: customOrderCode, 
-        customerName, 
-        phone, 
-        customerPhone, 
-        address, 
-        customerAddress, 
-        notes, 
-        note, 
-        items, 
-        paymentMethod, 
-        voucherCode, 
-        discountAmount, 
-        discount, 
-        shippingFee 
-      } = req.body;
-
-      const clientPhone = (phone || customerPhone || '').trim();
-      const clientAddress = (address || customerAddress || '').trim();
-      const clientName = (customerName || '').trim();
-      const clientNotes = (notes || note || '').trim();
-      const clientDiscount = discountAmount !== undefined ? parseFloat(discountAmount) : (parseFloat(discount) || 0);
-
-      if (!clientName || !clientPhone || !clientAddress || !items || items.length === 0) {
-        connection.release();
-        return res.status(400).json({ success: false, message: 'Vui lòng cung cấp đầy đủ thông tin nhận hàng và danh sách món!' });
-      }
-
-      const cleanPhone = clientPhone.replace(/\s+/g, '');
-      if (!/^(0|\+84)(3|5|7|8|9)[0-9]{8}$/.test(cleanPhone)) {
-        connection.release();
-        return res.status(400).json({ success: false, message: 'Số điện thoại nhận hàng không hợp lệ! Vui lòng nhập đúng 10 số (bắt đầu bằng 03, 05, 07, 08, 09).' });
-      }
-
-      // Ưu tiên dùng mã đơn do client sinh (e.g. TS-4892) để đồng bộ tuyệt đối với LocalStorage
-      const finalOrderCode = orderId || customOrderCode || `TS-${Math.floor(1000 + Math.random() * 9000)}`;
-
-      // Calculate totals
-      let itemsTotal = 0;
-      items.forEach(item => {
-        const uPrice = parseFloat(item.unitPrice || item.price || 0);
-        const qty = parseInt(item.quantity || 1);
-        itemsTotal += (uPrice * qty);
-      });
-
-      const finalShipping = shippingFee !== undefined ? parseFloat(shippingFee) : 15000;
-      const totalAmount = Math.max(0, itemsTotal + finalShipping - clientDiscount);
-
-      // 1. Insert into HOA_DON
-      // Bảng HOA_DON có ma_hoa_don là cột gốc (hoặc ma_don_hang tùy schema), còn cột còn lại là STORED GENERATED.
-      // Ưu tiên chèn theo cấu trúc thực tế của database: ma_hoa_don, trang_thai_hoa_don, ngay_lap.
-      let orderResult;
-      try {
-        [orderResult] = await connection.query(
-          `INSERT INTO HOA_DON (ma_hoa_don, ten_nguoi_nhan, sdt_nguoi_nhan, dia_chi_giao_hang, ghi_chu, tong_tien_mon, phi_van_chuyen, so_tien_giam_gia, tong_thanh_toan, trang_thai_hoa_don, ngay_lap)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', NOW())`,
-          [finalOrderCode, clientName, clientPhone, clientAddress, clientNotes, itemsTotal, finalShipping, clientDiscount, totalAmount]
-        );
-      } catch (insertErr) {
-        // Fallback trường hợp database dùng ma_don_hang làm cột gốc
-        [orderResult] = await connection.query(
-          `INSERT INTO HOA_DON (ma_don_hang, ten_nguoi_nhan, sdt_nguoi_nhan, dia_chi_giao_hang, ghi_chu, tong_tien_mon, phi_van_chuyen, so_tien_giam_gia, tong_thanh_toan, trang_thai_don_hang, ngay_dat)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', NOW())`,
-          [finalOrderCode, clientName, clientPhone, clientAddress, clientNotes, itemsTotal, finalShipping, clientDiscount, totalAmount]
-        );
-      }
-
-      const dbOrderId = orderResult.insertId;
-
-      // 2. Insert into CHI_TIET_HOA_DON for each item
-      for (const item of items) {
-        const uPrice = parseFloat(item.unitPrice || item.price || 0);
-        const qty = parseInt(item.quantity || 1);
-        const itemTotal = item.subtotal || (uPrice * qty);
-        const toppingsJson = item.toppings ? JSON.stringify(item.toppings.map(t => typeof t === 'string' ? { name: t } : t)) : '[]';
-
-        // Get product ID or default to 1
-        const [pRows] = await connection.query('SELECT id, ten_san_pham FROM SAN_PHAM WHERE ma_sku = ? OR id = ? LIMIT 1', [item.productId || 'TS-01', item.productId || 1]);
-        const productId = pRows.length > 0 ? pRows[0].id : 1;
-        const productName = item.name || item.productName || item.ten_san_pham || (pRows.length > 0 ? pRows[0].ten_san_pham : 'Trà Sữa Đô Đô');
-
-        await connection.query(
-          `INSERT INTO CHI_TIET_HOA_DON (hoa_don_id, san_pham_id, ten_san_pham, kich_thuoc, muc_duong, muc_da, danh_sach_topping, don_gia, so_luong, thanh_tien)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-          [dbOrderId, productId, productName, item.size || 'M', item.sugar || '100%', item.ice || '100%', toppingsJson, uPrice, qty, itemTotal]
-        );
-      }
-
-      // 3. Insert into THANH_TOAN
-      const payMethodMap = { 'vietqr': 'vietqr', 'cod': 'cod' };
-      const method = payMethodMap[paymentMethod] || 'cod';
-      const initialStatus = method === 'vietqr' ? 'cho_thanh_toan' : 'cho_thanh_toan';
-
-      await connection.query(
-        `INSERT INTO THANH_TOAN (hoa_don_id, phuong_thuc, so_tien, trang_thai, ngay_tao)
-         VALUES (?, ?, ?, ?, NOW())`,
-        [dbOrderId, method, totalAmount, initialStatus]
-      );
-
-      await connection.commit();
-      connection.release();
-
-      const time = new Date().toLocaleTimeString('vi-VN');
-      console.log(`\n========================================================================`);
-      console.log(`🔔 [THÔNG BÁO MÁY CHỦ] [${time}]`);
-      console.log(`   👤 Tác nhân:  Khách Hàng: ${clientName} (SĐT: ${clientPhone})`);
-      console.log(`   ⚡ Thao tác:  ĐẶT ĐƠN HÀNG MỚI #${finalOrderCode}`);
-      console.log(`   💰 Tổng tiền: ${parseFloat(totalAmount).toLocaleString('vi-VN')} ₫ | Phương thức: ${method.toUpperCase()}`);
-      console.log(`   📍 Địa chỉ:   ${clientAddress}`);
-      console.log(`   🧋 Danh sách: ${items.map(i => `${i.name} (${i.size || 'M'}, x${i.quantity || 1})`).join(', ')}`);
-      console.log(`========================================================================\n`);
-
+      const result = await orderService.createOrder(req.body || {}, req.user || null);
       return res.status(201).json({
         success: true,
-        orderId: finalOrderCode,
-        id: finalOrderCode,
-        dbId: dbOrderId,
-        totalAmount,
+        orderId: result.orderId,
+        id: result.id,
+        dbId: result.dbId,
+        totalAmount: result.totalAmount,
         message: 'Tạo đơn hàng thành công!'
       });
-
     } catch (error) {
-      await connection.rollback();
-      connection.release();
       console.error('Error creating order:', error);
-      return res.status(500).json({ success: false, message: 'Lỗi khi tạo đơn hàng: ' + error.message });
+      const status = error.statusCode || 500;
+      return res.status(status).json({
+        success: false,
+        message: status === 500 ? 'Lỗi khi tạo đơn hàng: ' + error.message : error.message
+      });
     }
   },
 
-  // GET /api/orders -> Get all orders (Tối ưu: Chỉ dùng 2 truy vấn SQL gom nhóm thay vì 1+N vòng lặp)
+  // GET /api/orders -> Hỗ trợ lọc (?status=&search=) & phân trang tùy chọn (?page=&limit=)
   async getAll(req, res) {
     try {
-      const [orders] = await pool.query(
-        `SELECT hd.*, tt.phuong_thuc, tt.trang_thai as trang_thai_tt
-         FROM HOA_DON hd
-         LEFT JOIN THANH_TOAN tt ON hd.id = tt.hoa_don_id
-         ORDER BY hd.id DESC`
-      );
+      const { page, limit, status, search } = req.query || {};
+      const whereClauses = [];
+      const params = [];
+
+      if (status && status !== 'all') {
+        whereClauses.push('hd.trang_thai_hoa_don = ?');
+        params.push(String(status).trim());
+      }
+      if (search && String(search).trim()) {
+        const kw = `%${String(search).trim()}%`;
+        whereClauses.push('(hd.ma_hoa_don LIKE ? OR hd.ten_nguoi_nhan LIKE ? OR hd.sdt_nguoi_nhan LIKE ?)');
+        params.push(kw, kw, kw);
+      }
+
+      const whereSql = whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
+      const hasPagination = page !== undefined || limit !== undefined;
+
+      let orders;
+      let meta = null;
+
+      if (hasPagination) {
+        const pageNum = Math.max(1, parseInt(page || '1', 10) || 1);
+        const limitNum = Math.min(100, Math.max(1, parseInt(limit || '20', 10) || 20));
+        const offset = (pageNum - 1) * limitNum;
+
+        const [countRows] = await pool.query(
+          `SELECT COUNT(*) AS total FROM HOA_DON hd ${whereSql}`,
+          params
+        );
+        const total = countRows[0]?.total || 0;
+
+        [orders] = await pool.query(
+          `SELECT hd.*, tt.phuong_thuc, tt.trang_thai as trang_thai_tt
+           FROM HOA_DON hd
+           LEFT JOIN THANH_TOAN tt ON hd.id = tt.hoa_don_id
+           ${whereSql}
+           ORDER BY hd.id DESC
+           LIMIT ? OFFSET ?`,
+          [...params, limitNum, offset]
+        );
+
+        meta = {
+          page: pageNum,
+          limit: limitNum,
+          total,
+          totalPages: Math.ceil(total / limitNum)
+        };
+      } else {
+        [orders] = await pool.query(
+          `SELECT hd.*, tt.phuong_thuc, tt.trang_thai as trang_thai_tt
+           FROM HOA_DON hd
+           LEFT JOIN THANH_TOAN tt ON hd.id = tt.hoa_don_id
+           ${whereSql}
+           ORDER BY hd.id DESC`,
+          params
+        );
+      }
 
       if (orders.length === 0) {
-        return res.json({ success: true, count: 0, data: [], orders: [] });
+        const emptyResp = { success: true, count: 0, data: [], orders: [] };
+        if (meta) emptyResp.meta = meta;
+        return res.json(emptyResp);
       }
 
       const orderIds = orders.map(o => o.id);
@@ -216,12 +157,14 @@ const orderController = {
         items: itemsByOrderId.get(dh.id) || []
       }));
 
-      return res.json({ 
+      const resp = { 
         success: true, 
         count: formattedOrders.length, 
         data: formattedOrders,
         orders: formattedOrders
-      });
+      };
+      if (meta) resp.meta = meta;
+      return res.json(resp);
 
     } catch (error) {
       console.error('Error fetching orders:', error);
@@ -433,6 +376,12 @@ const orderController = {
       if (status) console.log(`   📊 Trạng thái: [${status.toUpperCase()}]`);
       if (paymentStatus) console.log(`   💳 Thanh toán:     [${paymentStatus.toUpperCase()}]`);
       console.log(`========================================================================\n`);
+
+      sseHub.broadcast('order:updated', {
+        orderId,
+        status: status || null,
+        paymentStatus: paymentStatus || null
+      });
 
       return res.json({ success: true, message: `Cập nhật trạng thái hóa đơn sang ${status || paymentStatus} thành công!` });
 
